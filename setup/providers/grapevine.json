@@ -11,14 +11,14 @@
     },
     "routes": {
       "global": {
-        "smsEndpoint": "https://gvrhvm15.vine.co.za/jsonapplink/v2/send/sms",
-        "voiceEndpoint": "https://gvrhvm15.vine.co.za/jsonapplink/v2/send/sms",
+        "smsEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "voiceEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
         "timeoutMilliseconds": 2000,
         "retryIntervalSeconds": 30
       },
       "eu": {
-        "smsEndpoint": "https://gvrhvm15.vine.co.za/jsonapplink/v2/send/sms",
-        "voiceEndpoint": "https://gvrhvm15.vine.co.za/jsonapplink/v2/send/sms",
+        "smsEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "voiceEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
         "timeoutMilliseconds": 2000,
         "retryIntervalSeconds": 30
       }

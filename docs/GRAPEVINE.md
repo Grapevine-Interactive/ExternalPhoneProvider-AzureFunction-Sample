@@ -9,7 +9,7 @@ Sends Microsoft Entra ID SMS one-time passcodes through Grapevine SMS AppLink (J
 | Channels | SMS only. Voice requests fail with HTTP 400 without calling AppLink. Don't enable the Voice policy. |
 | Authentication | API key (`apiKey`). AppLink credentials travel in the request body. |
 | Key Vault secrets | `grapevine-affiliate-code` (affiliate code), `grapevine-authentication-code` (authentication code) |
-| Endpoint | `POST <applink-host>/jsonapplink/v2/send/sms`, `Accept: application/json` |
+| Endpoint | `POST https://hp.vine.co.za/jsonapplink/v2/send/sms`, `Accept: application/json` |
 | Timeout | 2000 ms (profile `timeoutMilliseconds`) |
 
 ## Result mapping
@@ -44,7 +44,7 @@ always reads the body and never treats a 2xx status alone as success.
 
 ## Open items before release
 
-- [ ] Confirm the production AppLink host name and the current send path (`/v2/send/sms` or `/202407v2/send/sms`), then update `setup/providers/grapevine.json`.
+- [x] Production AppLink host confirmed: `hp.vine.co.za` (JSON, HTTPS). The XML AppLink endpoint is HTTP only, so XML is not used.
 - [ ] Confirm how the JSON API carries `deleteMessage`, so OTP message content isn't stored on the Grapevine platform. Verify with `/send/echo`, then set it in `GrapevineProvider.CreateRequest`.
 - [ ] Measure AppLink latency from Azure South Africa North (p95 must stay well under the 2000 ms timeout).
 - [ ] Move this repository to the Grapevine GitHub organization before customer handover.
