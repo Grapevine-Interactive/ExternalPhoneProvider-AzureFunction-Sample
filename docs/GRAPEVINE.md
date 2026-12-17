@@ -43,6 +43,16 @@ always reads the body and never treats a 2xx status alone as success.
 `submitDateTime` is South African time (UTC+2). The MSISDN is the E.164 number without `+`.
 `deleteMessage` (AppLink JSON 3.0.1+, set per recipient) stops Grapevine storing the message content, which contains the OTP.
 
+## Test deployment (Grapevine tenant, 17 Dec 2026)
+
+- Deployed from commit `74c8ae7` (direct ZIP) to South Africa North, Flex Consumption FC1, zero always-ready instances.
+- SMS policy set to evaluation mode (`migrationPercentage` 100, `includeTargets` unchanged). An SMS MFA sign-in produced
+  `POST api/SendOtp` → HTTP 200: Entra authentication, Easy Auth and decryption verified.
+- That call took **2,370 ms**, almost all cold start (evaluation never calls AppLink). With AppLink added, a cold
+  request would approach Entra's timeout.
+- **Production requirement:** FC1 with at least one always-ready HTTP instance
+  (`az functionapp scale config always-ready set ... --settings http=1`) or Premium EP1. Not optional.
+
 ## Open items before release
 
 - [x] Production AppLink host confirmed: `hp.vine.co.za` (JSON, HTTPS). The XML AppLink endpoint is HTTP only, so XML is not used.
