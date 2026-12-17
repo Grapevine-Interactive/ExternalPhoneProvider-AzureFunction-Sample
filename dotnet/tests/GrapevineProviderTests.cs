@@ -45,7 +45,7 @@ public class GrapevineProviderTests
             ["persistCustomData"] = "true",
             ["recipientList"] = new
             {
-                recipient = new[] { new { msisdn = "27821234567", message = "Your code is 918273." } },
+                recipient = new[] { new { msisdn = "27821234567", message = "Your code is 918273.", deleteMessage = "true" } },
             },
             ["customData"] = new Dictionary<string, string> { ["correlationId"] = "correlation-id" },
         });
@@ -66,6 +66,20 @@ public class GrapevineProviderTests
         using var body = JsonDocument.Parse(handler.Body!);
         var sent = body.RootElement.GetProperty("recipientList").GetProperty("recipient")[0].GetProperty("message").GetString();
         Assert.Equal(message, sent);
+    }
+
+    [Fact]
+    public async Task OtpMessageContentIsNotStoredByAppLink()
+    {
+        var handler = new CaptureHandler("{\"resultCode\":0}");
+        using var client = new HttpClient(handler);
+
+        await Provider().SendOtpAsync(
+            "sms", Endpoint, Delivery(), Credentials(), new TestEnv(), client, 1500);
+
+        using var body = JsonDocument.Parse(handler.Body!);
+        var recipient = body.RootElement.GetProperty("recipientList").GetProperty("recipient")[0];
+        Assert.Equal("true", recipient.GetProperty("deleteMessage").GetString());
     }
 
     [Theory]

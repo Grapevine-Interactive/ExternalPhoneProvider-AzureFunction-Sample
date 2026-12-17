@@ -75,15 +75,15 @@ public sealed class GrapevineProvider : PhoneProviderBase
         if (string.IsNullOrEmpty(credentials.Identity) || string.IsNullOrEmpty(credentials.Secret))
             throw new InvalidOperationException("provider credential unavailable");
 
-        // TODO(grapevine): set deleteMessage once Grapevine confirms how the JSON API carries it,
-        // so OTP message content is not stored on the Grapevine platform. Verify with /send/echo.
+        // deleteMessage (AppLink JSON 3.0.1+, per recipient) stops Grapevine storing the OTP message
+        // content with the rest of the message data used for reporting.
         var body = new Request(
             credentials.Identity,
             credentials.Secret,
             _now().ToOffset(SouthAfricaOffset).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture),
             "text",
             "true",
-            new RecipientList([new Recipient(ToMsisdn(delivery.PhoneNumber), delivery.Message ?? string.Empty)]),
+            new RecipientList([new Recipient(ToMsisdn(delivery.PhoneNumber), delivery.Message ?? string.Empty, "true")]),
             new Dictionary<string, string>
             {
                 ["correlationId"] = delivery.CorrelationId ?? delivery.MessageId,
@@ -142,7 +142,8 @@ public sealed class GrapevineProvider : PhoneProviderBase
 
     private sealed record Recipient(
         [property: JsonPropertyName("msisdn")] string Msisdn,
-        [property: JsonPropertyName("message")] string Message)
+        [property: JsonPropertyName("message")] string Message,
+        [property: JsonPropertyName("deleteMessage")] string DeleteMessage)
     {
         public override string ToString() => nameof(Recipient);
     }

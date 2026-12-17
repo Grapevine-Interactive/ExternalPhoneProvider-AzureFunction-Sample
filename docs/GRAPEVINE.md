@@ -35,16 +35,18 @@ always reads the body and never treats a 2xx status alone as success.
   "submitDateTime": "2026-12-17T10:30:15",
   "messageType": "text",
   "persistCustomData": "true",
-  "recipientList": { "recipient": [ { "msisdn": "27821234567", "message": "<Entra message, unchanged>" } ] },
+  "recipientList": { "recipient": [ { "msisdn": "27821234567", "message": "<Entra message, unchanged>", "deleteMessage": "true" } ] },
   "customData": { "correlationId": "<Entra correlation ID>" }
 }
 ```
 
 `submitDateTime` is South African time (UTC+2). The MSISDN is the E.164 number without `+`.
+`deleteMessage` (AppLink JSON 3.0.1+, set per recipient) stops Grapevine storing the message content, which contains the OTP.
 
 ## Open items before release
 
 - [x] Production AppLink host confirmed: `hp.vine.co.za` (JSON, HTTPS). The XML AppLink endpoint is HTTP only, so XML is not used.
-- [ ] Confirm how the JSON API carries `deleteMessage`, so OTP message content isn't stored on the Grapevine platform. Verify with `/send/echo`, then set it in `GrapevineProvider.CreateRequest`.
+- [x] `deleteMessage` set per recipient (AppLink JSON 3.0.1, confirmed by Grapevine).
+- [ ] Confirm in the AppLink web reports that a test send through `/v2/send/sms` shows no message content.
 - [ ] Measure AppLink latency from Azure South Africa North (p95 must stay well under the 2000 ms timeout).
 - [ ] Move this repository to the Grapevine GitHub organization before customer handover.
