@@ -60,4 +60,4 @@ always reads the body and never treats a 2xx status alone as success.
 - [ ] **Go-live blocker:** `hp.vine.co.za/jsonapplink` reports version 2.0.12 and ignores `deleteMessage` (a test send on 17 Dec 2026 stored the message content). Grapevine must deploy AppLink JSON 3.0.1+ to production, then confirm a test send shows no content in the Messages report.
 - [x] Production send verified 17 Dec 2026: `resultCode` 0 in 165 ms (from Johannesburg), SMS delivered with leading zeros intact.
 - [ ] Measure AppLink latency from Azure South Africa North (p95 must stay well under the 2000 ms timeout). First single send from Johannesburg: 165 ms.
-- [ ] Move this repository to the Grapevine GitHub organization before customer handover.
+- [x] Repository moved to the Grapevine GitHub organization: `Grapevine-Interactive/ExternalPhoneProvider-AzureFunction-Sample` (18 Dec 2026).
