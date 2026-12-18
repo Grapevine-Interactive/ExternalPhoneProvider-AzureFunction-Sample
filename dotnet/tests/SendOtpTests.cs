@@ -958,6 +958,63 @@ public class SendOtpTests
     }
 
     [Fact]
+    public async Task GrapevineAcceptsAppLinkSuccessAndOnlyLiveRequestsReadSecrets()
+    {
+        using var rig = new HandlerRig();
+        rig.Env["EPP_PROVIDER_NAME"] = "grapevine";
+        rig.Env["EPP_PROVIDER_AUTH_MODE"] = "apiKey";
+        rig.Http.Respond = _ => Task.FromResult(Json(200, "{\"resultCode\":0,\"resultText\":\"Process Successful\"}"));
+
+        AssertAccepted(await rig.Invoke("evaluation"));
+        Assert.Equal(0, rig.Secrets.Calls);
+        Assert.Equal(0, rig.Http.Calls);
+
+        AssertAccepted(await rig.Invoke());
+        Assert.Equal(2, rig.Secrets.Calls);
+        Assert.Equal(1, rig.Http.Calls);
+        Assert.Contains("\"msisdn\":\"15551234567\"", rig.Http.Body);
+        Assert.Contains("918273", rig.Http.Body);
+        Assert.False(rig.Http.Headers.ContainsKey("Authorization"));
+        var logs = string.Join("\n", rig.Log.Messages);
+        foreach (var value in new[] { Phone, "15551234567", "918273", Nonce, "private-api-key" })
+            Assert.DoesNotContain(value, logs);
+    }
+
+    [Theory]
+    [InlineData("{\"resultCode\":1,\"resultText\":\"Invalid Authentication\"}")]
+    [InlineData("{\"resultCode\":2,\"resultText\":\"Data Format error\"}")]
+    [InlineData("{\"resultCode\":3}")]
+    [InlineData("{\"resultCode\":42}")]
+    [InlineData("Process Successful")]
+    public async Task GrapevineRejectionsReturnProviderFailureWithoutLeakingData(string body)
+    {
+        using var rig = new HandlerRig();
+        rig.Env["EPP_PROVIDER_NAME"] = "grapevine";
+        rig.Http.Respond = _ => Task.FromResult(Json(200, body));
+        AssertFailure(rig, await rig.Invoke(), 502);
+        Assert.DoesNotContain("private-api-key", string.Join("\n", rig.Log.Messages));
+    }
+
+    [Fact]
+    public async Task GrapevineVoiceFailsWithoutCallingAppLink()
+    {
+        using var rig = new HandlerRig();
+        rig.Env["EPP_PROVIDER_NAME"] = "grapevine";
+        AssertFailure(rig, await rig.Invoke(channel: "voice"), 400);
+        Assert.Equal(0, rig.Http.Calls);
+    }
+
+    [Fact]
+    public async Task GrapevineMissingSecretIsCredentialUnavailable()
+    {
+        using var rig = new HandlerRig();
+        rig.Env["EPP_PROVIDER_NAME"] = "grapevine";
+        rig.Secrets.Secret = "";
+        AssertFailure(rig, await rig.Invoke(), 502);
+        Assert.Equal(0, rig.Http.Calls);
+    }
+
+    [Fact]
     public async Task RequestPreparationLogsTheAdapterFinalUrlNotTheConfiguredBase()
     {
         using var rig = new HandlerRig();
@@ -1210,6 +1267,7 @@ public class SendOtpTests
                 new TelesignProvider(createIdentity, createOAuth),
                 new SopranoProvider(createIdentity, createOAuth),
                 new ApiKeyProvider(Secrets),
+                new GrapevineProvider(Secrets),
             };
             Credentials = new CredentialTokenService();
             _function = new SendOtp(providers, Credentials, Http, new JweDecryptor(Env), Env, Log);

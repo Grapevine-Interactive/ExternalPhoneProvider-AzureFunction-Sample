@@ -1,0 +1,27 @@
+{
+  "deployment": {
+    "enabled": true,
+    "providerName": "Grapevine",
+    "languages": ["dotnet"],
+    "supportedEndpointRegions": ["global", "eu"],
+    "authentication": {
+      "mode": "apiKey",
+      "identityKeyVaultSecretName": "grapevine-affiliate-code",
+      "keyVaultSecretName": "grapevine-authentication-code"
+    },
+    "routes": {
+      "global": {
+        "smsEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "voiceEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "timeoutMilliseconds": 2000,
+        "retryIntervalSeconds": 30
+      },
+      "eu": {
+        "smsEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "voiceEndpoint": "https://hp.vine.co.za/jsonapplink/v2/send/sms",
+        "timeoutMilliseconds": 2000,
+        "retryIntervalSeconds": 30
+      }
+    }
+  }
+}
